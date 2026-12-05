@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { usePrinterApi } from '../printerApi.jsx';
 
+const BED_CONTROL = { name: 'bed', field: 'bed_target', label: 'Bed temperature', unit: '°C', step: 1 };
+
 const controls = [
-  { name: 'bed', field: 'bed_target', label: 'Bed temperature', unit: '°C', step: 1 },
   { name: 'z_offset', field: 'z_offset', label: 'Z offset', unit: 'mm', step: 0.001, delta: 0.02 },
   { name: 'pressure_advance', field: 'pressure_advance', label: 'Pressure advance', step: 0.001, delta: 0.03 },
   { name: 'acceleration', field: 'max_acceleration', label: 'Acceleration limit', unit: 'mm/s²', step: 1 },
@@ -70,10 +71,13 @@ function LiveTarget({ control, ctx, onApplied, unlocked }) {
 }
 
 export default function LiveTargetControls({ ctx, onApplied, unlocked }) {
-  return <details style={{ marginBottom: 12 }}>
-    <summary>Bed and advanced print tuning</summary>
-    <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 6 }}>Later printer or slicer commands can replace live settings.</p>
-    {controls.map(control => <LiveTarget key={control.name + unlocked} control={control} ctx={ctx}
-      onApplied={onApplied} unlocked={unlocked} />)}
-  </details>;
+  return <>
+    <LiveTarget key={'bed' + unlocked} control={BED_CONTROL} ctx={ctx} onApplied={onApplied} unlocked={unlocked} />
+    <details style={{ marginBottom: 12 }}>
+      <summary>Advanced print tuning</summary>
+      <p style={{ fontSize: 12, color: 'var(--muted)', marginTop: 6 }}>Later printer or slicer commands can replace live settings.</p>
+      {controls.map(control => <LiveTarget key={control.name + unlocked} control={control} ctx={ctx}
+        onApplied={onApplied} unlocked={unlocked} />)}
+    </details>
+  </>;
 }
